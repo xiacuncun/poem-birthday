@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>君子游 · 最终自由</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <style>
+        :root { 
+            --ink-black: #1a1a1a; 
+            --moon-white: #f7f7f5; 
+            --sky-gray: #d9d9d9;
+            --paper: #f4f4f2; 
+            --bamboo: #8c7358;
+            --fade: rgba(26, 26, 26, 0.8);
+        }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--sky-gray); font-family: "STKaiti", "楷体", serif; cursor: crosshair; transition: background 2s; }
+        
+        /* 通用场景设置 */
+        .scene { position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 1.5s; }
+        .scene.active { opacity: 1; pointer-events: auto; }
+        
+        .hint { position: absolute; top: 10%; font-size: 16px; color: rgba(0,0,0,0.3); text-align: center; width: 100%; letter-spacing: 2px; }
+        .poem { position: absolute; bottom: 10%; font-size: 24px; color: rgba(0,0,0,0.4); letter-spacing: 5px; text-align: center; width: 100%; transition: color 1s, transform 1s; }
+
+        /* ================= 场景一：明月 ================= */
+        #scene1 { filter: blur(0.5px); }
+        #moon-container { width: 150px; height: 150px; position: relative; cursor: grab; z-index: 10; transform: translateY(200px); }
+        .moon { position: absolute; width: 100%; height: 100%; background: var(--moon-white); border-radius: 50%; box-shadow: 0 0 30px rgba(255,255,255,0.3); }
+        #moon-mask { position: absolute; width: 100%; height: 100%; background: var(--sky-gray); border-radius: 50%; left: 0; top: 0; transition: background 1s; }
+
+        /* ================= 场景二：竹简 ================= */
+        #scene2 { filter: blur(0.2px); }
+        #bookcase { position: absolute; width: 300px; height: 200px; border: 2px dashed rgba(0,0,0,0.2); right: 15%; top: 50%; transform: translateY(-50%); border-radius: 5px; transition: 0.5s; display: flex; align-items: center; justify-content: center; font-size: 32px; color: rgba(0,0,0,0.2); letter-spacing: 10px; }
+        #bookcase.active { border-style: solid; border-color: rgba(0,0,0,0.5); background: rgba(255,255,255,0.1); color: rgba(0,0,0,0.6); }
+        .bamboo-scroll { position: absolute; cursor: grab; z-index: 10; filter: drop-shadow(2px 2px 5px rgba(0,0,0,0.1)); }
+
+        /* ================= 场景三：六气逍遥 ================= */
+        #scene3 { background: transparent; }
+        #center-zone { position: absolute; width: 220px; height: 220px; border: 1px dashed var(--fade); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        #taiji { position: absolute; width: 160px; height: 160px; opacity: 0; transform: rotate(0deg) scale(0.5); pointer-events: none; }
+        .qi-char { position: absolute; font-size: 48px; color: var(--fade); cursor: grab; user-select: none; filter: blur(2px); transition: color 0.4s, filter 0.4s, transform 0.2s; }
+        .is-active { color: var(--ink-black) !important; filter: blur(0) !important; font-weight: bold; }
+        #star-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+        
+        /* 终句加粗并居中 */
+        #final-poem { 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-size: 32px; 
+            font-weight: bold; 
+            color: var(--ink-black); 
+            letter-spacing: 8px; 
+            text-align: center; 
+            width: 100%; 
+            opacity: 0; 
+            transition: opacity 2s; 
+            z-index: 101;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="scene1" class="scene active">
+    <div class="hint">「 欲识君子，须凭心力 」<br></div>
+    <div id="moon-container">
+        <div class="moon"></div>
+        <div id="moon-mask"></div>
+    </div>
+    <div id="poem1" class="poem">“谁道明月须高悬？偏揽清辉作一顽。”</div>
+</div>
+
+<div id="scene2" class="scene">
+    <div class="hint">「 散落陈编，待君归位 」<br></div>
+    <svg class="bamboo-scroll" id="scroll-1" width="60" viewBox="0 0 100 150">
+        <rect x="10" y="10" width="80" height="130" rx="5" fill="#f4f4f2" stroke="#666" stroke-width="2"/>
+        <line x1="30" y1="20" x2="30" y2="130" stroke="#666" />
+        <line x1="50" y1="20" x2="50" y2="130" stroke="#666" />
+        <text x="70" y="55" fill="#666" font-size="20" font-family="STKaiti" text-anchor="middle">中</text>
+        <text x="70" y="90" fill="#666" font-size="20" font-family="STKaiti" text-anchor="middle">庸</text>
+    </svg>
+    <svg class="bamboo-scroll" id="scroll-2" width="60" viewBox="0 0 100 150">
+        <rect x="10" y="10" width="80" height="130" rx="5" fill="#f4f4f2" stroke="#8c7358" stroke-width="2"/>
+        <line x1="35" y1="35" x2="65" y2="35" stroke="#8c7358" stroke-width="3" />
+        <line x1="35" y1="45" x2="65" y2="45" stroke="#8c7358" stroke-width="3" />
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#8c7358" stroke-width="3" />
+        
+        <text x="50" y="90" fill="#8c7358" font-size="20" font-family="STKaiti" text-anchor="middle">周</text>
+        <text x="50" y="120" fill="#8c7358" font-size="20" font-family="STKaiti" text-anchor="middle">易</text>
+    </svg>
+    <div id="bookcase">书阁</div>
+    <div id="poem2" class="poem">“散乱红尘，难续古典绝学。”</div>
+</div>
+
+<div id="scene3" class="scene">
+    <canvas id="star-canvas"></canvas>
+    <div class="hint" id="hint3">「 调和六气，方得逍遥 」<br></div>
+    <div id="center-zone">
+        <svg id="taiji" viewBox="0 0 100 100">
+            <path d="M50,0 A50,50 0 0,1 50,100 A25,25 0 0,1 50,50 A25,25 0 0,0 50,0" fill="#1a1a1a"/>
+            <path d="M50,100 A50,50 0 0,1 50,0 A25,25 0 0,1 50,50 A25,25 0 0,0 50,100" fill="none" stroke="#1a1a1a" stroke-width="1"/>
+            <circle cx="50" cy="25" r="5" fill="#f4f4f2"/>
+            <circle cx="50" cy="75" r="5" fill="#1a1a1a"/>
+        </svg>
+
+    </div>
+    <div class="qi-char">风</div><div class="qi-char">雨</div><div class="qi-char">晦</div>
+    <div class="qi-char">明</div><div class="qi-char">刚</div><div class="qi-char">柔</div>
+    <div id="poem3" class="poem">“乘天地之正，御六气之辩，以游无穷。”</div>
+    <div id="final-poem">“愿君自由恣意，生日快乐。”</div>
+</div>
+
+<script>
+    /* * ============================================================
+     * [此网页乃章云轩专属]
+     * ------------------------------------------------------------
+     * 对象：[彩蛋] 
+     * 逻辑：愿你游于此局，亦得其乐。
+     * 描述：是古典的君子气质和少年心性的好玩，在乎规则中的坚守，又可以带有几分出其不意玩世趣味。
+     * * “所有的代码逻辑都有终点，但探索者的自由没有边界。”
+     * * 守君子之规，行少年之趣，生日快乐，章云轩。
+     * ============================================================
+     */
+
+    console.log(
+        "%c 至 [章云轩] %c",
+        "color: #1a1a1a; background: #d9d9d9; padding: 5px 10px; font-size: 16px; font-family: 'STKaiti'; font-weight: bold;",
+        "color: #8c7358; background: #f4f4f2; padding: 5px 10px; font-size: 14px; font-family: 'STKaiti';"
+    );
+    console.log(
+        "%c 愿君乘天地之正，御六气之辩，以游无穷。 %c",
+        "color: #1a1a1a; font-style: italic; border-left: 3px solid #1a1a1a; padding-left: 10px;",
+        ""
+    );
+
+    gsap.registerPlugin(Draggable);
+
+    // ================= 公共控制 =================
+    function switchScene(hideId, showId, bgChange = null) {
+        document.getElementById(hideId).classList.remove('active');
+        setTimeout(() => {
+            document.getElementById(showId).classList.add('active');
+            if(bgChange) gsap.to("body", { background: bgChange, duration: 2 });
+        }, 1500);
+    }
+
+    // ================= 场景一：明月逻辑 =================
+    const moonContainer = document.getElementById('moon-container');
+    const moonMask = document.getElementById('moon-mask');
+    const poem1 = document.getElementById('poem1');
+
+    gsap.set(moonContainer, { y: 250, opacity: 0.5 });
+    gsap.set(moonMask, { width: "90%" });
+
+    Draggable.create(moonContainer, {
+        type: "y", bounds: { minY: -250, maxY: 250 }, edgeResistance: 0.65,
+        onDrag: function() {
+            let progress = gsap.utils.normalize(250, -250, this.y);
+            gsap.to(moonMask, { width: (90 - progress * 90) + "%", duration: 0.1, ease: "none" });
+            gsap.to(moonContainer, { opacity: 0.5 + (progress * 0.5), duration: 0.1 });
+        },
+        onDragEnd: function() {
+            if (this.y < -150) {
+                Draggable.get(moonContainer).disable();
+                gsap.to(moonContainer, { y: -250, scale: 1.2, duration: 1.5, ease: "power2.out" });
+                gsap.to(moonMask, { width: "0%", duration: 1 });
+                gsap.to(poem1, { color: "rgba(0,0,0,0.8)", scale: 1.1, duration: 2 });
+                poem1.innerText = "“ 此心如月此身闲，君子亦少年。”";
+                setTimeout(() => switchScene('scene1', 'scene2', '#e6e6e6'), 3000); 
+            } else {
+                gsap.to(this.target, { y: 250, duration: 1, ease: "elastic.out(1, 0.3)" });
+                gsap.to(moonMask, { width: "90%", duration: 1 });
+            }
+        }
+    });
+
+    // ================= 场景二：书阁逻辑 (修复吸附) =================
+    const bookcase = document.getElementById('bookcase');
+    const scrolls = document.querySelectorAll('.bamboo-scroll');
+    const poem2 = document.getElementById('poem2');
+    let scrollsInPlace = 0;
+
+    gsap.set(scrolls, { x: () => gsap.utils.random(-300, 300), y: () => gsap.utils.random(-100, 100), rotation: () => gsap.utils.random(-15, 15) });
+
+    Draggable.create(scrolls, {
+        bounds: "#scene2",
+        onDragStart: function() { gsap.to(this.target, { scale: 1.1, rotation: 0, duration: 0.2 }); },
+        onDragEnd: function() {
+            if (this.hitTest(bookcase, "20%")) {
+                const caseRect = bookcase.getBoundingClientRect();
+                const targetRect = this.target.getBoundingClientRect();
+                const currentCenterX = targetRect.left + targetRect.width / 2;
+                const currentCenterY = targetRect.top + targetRect.height / 2;
+                
+                const offsetX = this.target.id === 'scroll-1' ? -45 : 45; 
+                const destCenterX = caseRect.left + caseRect.width / 2 + offsetX;
+                const destCenterY = caseRect.top + caseRect.height / 2;
+                
+                const finalX = this.x + (destCenterX - currentCenterX);
+                const finalY = this.y + (destCenterY - currentCenterY);
+
+                gsap.to(this.target, {
+                    x: finalX, y: finalY, scale: 1, rotation: 0, duration: 0.8, ease: "back.out(1.7)",
+                    onComplete: () => {
+                        this.disable();
+                        this.target.style.cursor = 'default';
+                        scrollsInPlace++;
+                        if (scrollsInPlace === 2) {
+                            bookcase.classList.add('active');
+                            gsap.to(poem2, { color: "rgba(0,0,0,0.8)", scale: 1.1, duration: 2 });
+                            poem2.innerText = "“ 陈编已续，执中乾变，且乘长风。”";
+                            setTimeout(() => switchScene('scene2', 'scene3', 'var(--paper)'), 3000);
+                        }
+                    }
+                });
+            } else {
+                gsap.to(this.target, { x: this.startX, y: this.startY, scale: 1, rotation: 0, duration: 0.5, ease: "power2.out" });
+            }
+        }
+    });
+
+    // ================= 场景三：六气逻辑 (修复互动) =================
+    const chars = document.querySelectorAll('.qi-char');
+    const taiji = document.getElementById('taiji');
+    let placedCount = 0;
+
+    chars.forEach((char, i) => {
+        const angle = (i / 6) * Math.PI * 2;
+        // 适当缩小初始散开范围，确保都在屏幕内
+        gsap.set(char, { x: Math.cos(angle) * 220, y: Math.sin(angle) * 220, rotation: gsap.utils.random(0, 360) });
+        gsap.to(char, { rotation: "+=360", duration: gsap.utils.random(10, 20), repeat: -1, ease: "none" });
+    });
+
+    Draggable.create(chars, {
+        onDrag: function() {
+            const dist = Math.hypot(this.x, this.y);
+            dist < 100 ? this.target.classList.add('is-active') : this.target.classList.remove('is-active');
+        },
+        onDragEnd: function() {
+            const dist = Math.hypot(this.x, this.y);
+            if (dist < 100) {
+                placedCount++;
+                gsap.to(this.target, { x: 0, y: 0, rotation: 0, duration: 0.5, ease: "back.out" });
+                this.disable();
+                if (placedCount === 6) {
+                    gsap.to(document.getElementById('hint3'), {opacity: 0, duration: 1});
+                    gsap.to(chars, { scale: 0, opacity: 0, duration: 1, stagger: 0.1 });
+                    gsap.to(taiji, { opacity: 1, scale: 1, rotation: 720, duration: 2, ease: "power2.inOut", onComplete: startMeteorShower });
+                }
+            } else {
+                // 修复：失败回弹到本次拖拽起始点
+                gsap.to(this.target, { x: this.startX, y: this.startY, duration: 0.8, ease: "power2.out" });
+            }
+        }
+    });
+
+    // ================= 终局：流星雨与生日祝福 =================
+    const canvas = document.getElementById('star-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const verses = ["逍遥", "自由", "暴富",  "快乐",   "健康","顺意","开心", "生日快乐", ""]; // 混入流星雨
+
+    function startMeteorShower() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        gsap.to(taiji, { scale: 10, opacity: 0, duration: 1.5 });
+        gsap.to("body", { background: "#ffffff", duration: 2 });
+        gsap.to(document.getElementById('poem3'), { opacity: 0, duration: 1 });
+
+        // 祝福
+        document.getElementById('final-poem').innerText = "“ 愿君自由恣意，生日快乐。 ”";
+        gsap.to(document.getElementById('final-poem'), { opacity: 1, duration: 3, delay: 2 });
+
+        for(let i=0; i<50; i++) { // 稍微增加流星数量
+            particles.push({
+                x: Math.random() * canvas.width, y: Math.random() * -canvas.height,
+                text: verses[Math.floor(Math.random() * verses.length)],
+                speed: 1.5 + Math.random() * 4, opacity: Math.random(),
+            });
+        }
+        animateStars();
+    }
+
+    function animateStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#1a1a1a";
+        ctx.font = "18px STKaiti";
+        particles.forEach(p => {
+            ctx.globalAlpha = p.opacity;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.PI / 5); 
+            ctx.fillText(p.text, 0, 0);
+            ctx.restore();
+            p.y += p.speed;
+            p.x -= p.speed * 0.4;
+            if (p.y > canvas.height) { p.y = -50; p.x = Math.random() * canvas.width; }
+        });
+        requestAnimationFrame(animateStars);
+    }
+</script>
+</body>
+</html>
